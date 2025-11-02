@@ -1,0 +1,31 @@
+{% extends "crate_base.html" %} {% block crate_versions_a_props %}
+class="primary" aria-current="page" {% endblock crate_versions_a_props %} {%
+block crate_content %}
+
+<table class="striped">
+    <thead>
+        <tr>
+            <th>Version</th>
+            <th>Size</th>
+            <th>Licence</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for version in crate.versions %}
+        <tr class="hover:bg-theme-orange">
+            <td>
+                <a
+                    role="button"
+                    class="secondary"
+                    href="/crates/{{ crate.name }}/{{ version.version }}"
+                    >{{ version.version }}</a
+                >
+            </td>
+            <td>{{ version.size }}</td>
+            <td>{{ version.licence }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock crate_content %}

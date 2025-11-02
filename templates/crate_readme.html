@@ -1,0 +1,48 @@
+{% extends "crate_base.html" %} {% block crate_readme_a_props %} class="primary"
+aria-current="page" {% endblock crate_readme_a_props %}{% block crate_content %}
+<div class="grid" style="grid-template-columns: 1fr 250px">
+    <section>
+        <article>
+            {{ crate.body | safe }}
+            <footer>
+                <hgroup>
+                    <h4>Install</h4>
+                    <pre><code>cargo add --registry my-reg {{ crate.name }}</code></pre>
+                </hgroup>
+            </footer>
+        </article>
+    </section>
+
+    <aside>
+        {% if crate.homepage %}
+        <hgroup>
+            <h4>Homepage</h4>
+            <a href="{{ crate.homepage }}">{{ crate.homepage }}</a>
+        </hgroup>
+        {% endif %}
+        <hgroup>
+            <h4>Author</h4>
+            <p>{{ crate.author }}</p>
+        </hgroup>
+        <hgroup>
+            <h4>Version</h4>
+            <p>{{ crate.version }}</p>
+        </hgroup>
+        <hgroup>
+            <h4>Licence</h4>
+            <p>{{ crate.licence }}</p>
+        </hgroup>
+        {% if crate.docs %}
+        <hgroup>
+            <h4>Documentation</h4>
+            <a href="{{ crate.docs }}">{{ crate.docs }}</a>
+        </hgroup>
+        {% endif %} {% if crate.repository %}
+        <hgroup>
+            <h4>Repository</h4>
+            <a href="{{ crate.repository }}">{{ crate.repository }}</a>
+        </hgroup>
+        {% endif %}
+    </aside>
+</div>
+{% endblock crate_content %}

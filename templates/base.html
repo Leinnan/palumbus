@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="stylesheet" href="/static/pico.amber.min.css" />
+        <link rel="stylesheet" href="/static/extra.css" />
+        <title>
+            {% block pagetitle %}{% endblock pagetitle %}{{ site_name }}
+        </title>
+    </head>
+    <body>
+        <header class="container">
+            <nav>
+                <ul>
+                    <li>
+                        <h1 class="cursive"><a href="/">{{ site_name }}</a></h1>
+                    </li>
+                </ul>
+                <ul>
+                    <li>
+                        <a href="/crates" preload="mouseover">Browse all</a>
+                    </li>
+                    <!--<li><a href="/recipes" preload="mouseover">Recipes</a></li>
+                    {% if logged_in %}
+                    <li><a href="/submit" preload="mouseover">Submit</a></li>
+                    {% else %}
+                    <li>
+                        <a
+                            hx-get="/login"
+                            hx-swap="beforeend"
+                            hx-target="#main_content"
+                            >Login</a
+                        >
+                    </li>
+                    {% endif %}-->
+                </ul>
+            </nav>
+            <hr />
+        </header>
+        <main class="container" id="main_content">
+            {% block content %}
+            <article>
+                {% if custom_text %} {{ custom_text | safe }} {% else %}
+                <section>
+                    <hgroup>
+                        <h2>Getting started</h2>
+                        <p>How to use custom registry in your project</p>
+                    </hgroup>
+                    <ol class="list-inside list-decimal">
+                        <li>
+                            Add the registry definition to your
+                            <code>.cargo/config.toml</code>:
+                            <pre><code>my-reg = { index = &quot;sparse+{{ site_base_url }}&quot; }</code></pre>
+                        </li>
+                        <li>
+                            Add your dependency to your project:
+                            <pre><code>cargo add --registry my-reg some-crate-name</code></pre>
+                        </li>
+                    </ol>
+                    For complete details, check the
+                    <a
+                        href="https://doc.rust-lang.org/cargo/reference/registries.html#using-an-alternate-registry"
+                        >Cargo documentation</a
+                    >.
+                </section>
+                {% if available_crates %}
+                <section>
+                    <p>There are {{ available_crates }} crates available.</p>
+                    <table class="striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Version</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for crate in crates_info %}
+                            <tr class="hover:bg-theme-orange">
+                                <td>
+                                    <hgroup>
+                                        <a href="/crates/{{ crate.name }}"
+                                            >{{ crate.name }}</a
+                                        >
+                                        <p>{{ crate.description }}</p>
+                                    </hgroup>
+                                </td>
+                                <td>{{ crate.latest_version }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </section>
+                {% endif %}
+                {% endif %} {%if show_go_home %}
+                <footer>
+                    <a role="button" class="secondary" href="/">Go back Home</a>
+                </footer>
+                {% endif %}
+            </article>
+            {% endblock content %}
+        </main>
+        <footer>
+            <div class="container">
+                <hr />
+                <section>
+                    <p>
+                        Created with
+                        <a href="https://github.com/Leinnan/palumbus"
+                            >Palumbus</a
+                        >
+                    </p>
+                </section>
+            </div>
+        </footer>
+    </body>
+</html>

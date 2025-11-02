@@ -1,0 +1,61 @@
+{% extends "base.html" %} {% block pagetitle %} Browse - {% endblock pagetitle
+%} {% block content %}
+<table class="striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Version</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for crate in crates_info %}
+        <tr class="hover:bg-theme-orange">
+            <td>
+                <hgroup>
+                    <p>
+                        <a href="/crates/{{ crate.name }}">{{ crate.name }}</a
+                        ><span class="muted"
+                            ><small class="version"
+                                >{{ crate.versions }} versions</small
+                            ></span
+                        >
+                    </p>
+                    <p>{{ crate.description }}</p>
+                </hgroup>
+            </td>
+            <td>{{ crate.latest_version }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if pagination.display %}
+<section>
+    <div role="group">
+        {% if pagination.previous %}
+        <a
+                role="button"
+                class="secondary"
+                href="/crates?page={{ pagination.previous }}"
+        >
+            Prev
+        </a>
+        {% else %}
+        <a role="button" class="secondary" disabled></a>
+        {% endif %}
+        <a role="button" class="secondary" disabled>{{ pagination.nr }}</a>
+        {% if pagination.next %}
+        <a
+                role="button"
+                class="secondary"
+                href="/crates?page={{ pagination.next }}"
+        >
+            Next
+        </a>
+        {% else %}
+        <a role="button" class="secondary" disabled></a>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% block crate_content %} {% endblock crate_content %} {% endblock content %}

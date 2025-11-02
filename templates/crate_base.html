@@ -1,0 +1,44 @@
+{% extends "base.html" %} {% block pagetitle %}{{ crate.name }} - {% endblock
+pagetitle %} {% block content %}
+<hgroup>
+    <h1>
+        <span>{{ crate.name }}</span>
+        <span class="muted"> {{ crate.version }} </span>
+    </h1>
+    <p>{{ crate.short_description }}</p>
+    <div>
+        {% for keyword in crate.keywords %}
+        <a class="tag secondary" >#{{ keyword }}</a>
+        {% endfor %}
+    </div>
+</hgroup>
+
+<div role="group">
+    <a
+        {%
+        block
+        crate_readme_a_props
+        %}
+        class="secondary"
+        {%
+        endblock
+        crate_readme_a_props
+        %}
+        href="{{ crate.about_url }}"
+        >Readme</a
+    >
+    <a
+        {%
+        block
+        crate_versions_a_props
+        %}
+        class="secondary"
+        {%
+        endblock
+        crate_versions_a_props
+        %}
+        href="{{ crate.versions_url }}"
+        >{{ crate.versions_text }}</a
+    >
+</div>
+{% block crate_content %} {% endblock crate_content %} {% endblock content %}

@@ -1,0 +1,24 @@
+h1 span.muted {
+    font-size: 1.5rem;
+}
+span.muted {
+    color: var(--pico-muted-color);
+}
+span.muted small.version {
+    padding-left: 5pt;
+    color: var(--pico-muted-color);
+}
+.tag {
+    margin-right: 10pt;
+}
+h1.cursive {
+    --pico-font-family: Pacifico, cursive;
+    --pico-font-weight: 400;
+    --pico-typography-spacing-vertical: 0.5rem;
+}
+
+:root {
+    --pico-typography-spacing-vertical: 1.5rem;
+    --pico-form-element-spacing-vertical: 1rem;
+    --pico-form-element-spacing-horizontal: 1.25rem;
+}
