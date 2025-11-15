@@ -12,9 +12,10 @@ async fn main_page(state: web::Data<AppState>) -> impl Responder {
         ctx.insert("available_crates", &crates.len());
         ctx.insert("crates_info", &crates);
     }
-
-    let s = state
-        .template
+    let Ok(template) = state.template.try_read() else {
+        return HttpResponse::InternalServerError().finish();
+    };
+    let s = template
         .render("base.html", &ctx)
         .map_err(|e| actix_web::error::ErrorInternalServerError(format!("Template error: {}", e)));
     match s {
@@ -41,7 +42,10 @@ async fn browse_all(
     ctx.insert("pagination", &pagination);
     ctx.insert("crates_info", &crates);
 
-    let s = state.template.render("browse_all.html", &ctx).map_err(|e| {
+    let Ok(template) = state.template.try_read() else {
+        return HttpResponse::InternalServerError().finish();
+    };
+    let s = template.render("browse_all.html", &ctx).map_err(|e| {
         tracing::error!("Template error: {}, {:?}", e, e.kind);
         actix_web::error::ErrorInternalServerError(format!("Template error: {}", e))
     });
@@ -64,8 +68,10 @@ async fn crates_get_readme_versioned(
     };
     let mut ctx = state.create_tera();
     ctx.insert("crate", &crate_info);
-    let s = state
-        .template
+    let Ok(template) = state.template.try_read() else {
+        return HttpResponse::InternalServerError().finish();
+    };
+    let s = template
         .render("crate_readme.html", &ctx)
         .map_err(|e| actix_web::error::ErrorInternalServerError(format!("Template error: {}", e)));
     match s {
@@ -90,8 +96,10 @@ async fn crates_get_readme(
     };
     let mut ctx = state.create_tera();
     ctx.insert("crate", &crate_info);
-    let s = state
-        .template
+    let Ok(template) = state.template.try_read() else {
+        return HttpResponse::InternalServerError().finish();
+    };
+    let s = template
         .render("crate_readme.html", &ctx)
         .map_err(|e| actix_web::error::ErrorInternalServerError(format!("Template error: {}", e)));
     match s {
@@ -121,8 +129,10 @@ async fn crates_list_versions(
     let mut ctx = state.create_tera();
     ctx.insert("crate", &crate_info);
 
-    let s = state
-        .template
+    let Ok(template) = state.template.try_read() else {
+        return HttpResponse::InternalServerError().finish();
+    };
+    let s = template
         .render("crate_versions.html", &ctx)
         .map_err(|e| actix_web::error::ErrorInternalServerError(format!("Template error: {}", e)));
     match s {

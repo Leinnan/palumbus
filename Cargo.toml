@@ -20,7 +20,8 @@ serde_json = "1"
 palumbus_crate_parser = { path = "palumbus_crate_parser" }
 tera = { version = "1.20", features = ["builtins"] }
 url = { version = "2.5.0", default-features = false, features = ["serde"] }
+actix_tera_hot_reload = { path = "actix_tera_hot_reload" }
 
 [workspace]
 resolver = "3"
-members = ["palumbus_crate_parser"]
+members = ["palumbus_crate_parser", "actix_tera_hot_reload"]

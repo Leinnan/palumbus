@@ -1,12 +1,14 @@
+use actix_tera_hot_reload::create_tera_with_watchers;
 use envconfig::Envconfig;
 use palumbus_crate_parser::configs::ConfigV1;
+use std::sync::{Arc, RwLock};
 use tera::Tera;
 
 use super::crate_info::CratesDatabase;
 
 #[derive(Clone)]
 pub struct AppState {
-    pub template: tera::Tera,
+    pub template: Arc<RwLock<Tera>>,
     pub config: ConfigV1,
     pub crates: CratesDatabase,
 }
@@ -18,7 +20,7 @@ impl AppState {
         ctx
     }
     pub fn build() -> Self {
-        let template = Tera::new("templates/**").expect("Failed to read templates");
+        let template = create_tera_with_watchers("templates/**", "templates");
         let config = ConfigV1::init_from_env().expect("Failed to init config");
         let crates = CratesDatabase::load_from_dir(&config);
         AppState {
