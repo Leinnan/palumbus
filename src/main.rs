@@ -4,7 +4,7 @@ use tracing_actix_web::TracingLogger;
 
 use crate::{
     data::app_state::AppState,
-    logging::{create_logging_subscriber, init_sub},
+    logging::{create_logging_subscriber, init_sub, set_default_log_filter},
 };
 
 pub mod api;
@@ -13,17 +13,18 @@ pub mod logging;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+    set_default_log_filter("info,actix_web=info,actix_server=info");
     let subscriber = create_logging_subscriber("api".into(), "info".into());
     init_sub(subscriber);
 
-    unsafe {
-        if std::env::var_os("RUST_LOG").is_none() {
-            std::env::set_var("RUST_LOG", "actix_web=info");
-        }
-    }
     dotenv().ok();
     let data_state = AppState::build();
     let config = data_state.config.clone();
+    tracing::info!(
+        host = %config.db_host,
+        port = config.db_port,
+        "Starting HTTP server"
+    );
     HttpServer::new(move || {
         App::new()
             .wrap(TracingLogger::default())
