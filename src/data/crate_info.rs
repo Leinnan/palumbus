@@ -1,10 +1,9 @@
 use std::{
-    collections::BTreeMap,
     ops::{Deref, DerefMut},
     path::PathBuf,
 };
 
-use palumbus_crate_parser::{configs::ConfigV1, crate_reader::CrateInfo};
+use palumbus_crate_parser::crate_reader::CrateInfo;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -67,6 +66,12 @@ impl CrateMetaData {
 #[derive(Debug, Clone, Default)]
 pub struct CratesVersions(Vec<CrateMetaData>);
 
+impl From<Vec<CrateMetaData>> for CratesVersions {
+    fn from(value: Vec<CrateMetaData>) -> Self {
+        Self(value)
+    }
+}
+
 impl Deref for CratesVersions {
     type Target = Vec<CrateMetaData>;
 
@@ -104,73 +109,5 @@ impl CratesVersions {
             string.push('\n');
         }
         string
-    }
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct CratesDatabase(BTreeMap<String, CratesVersions>);
-
-impl CratesDatabase {
-    pub fn new() -> Self {
-        Self(BTreeMap::new())
-    }
-
-    pub fn get_in_version(&self, name: &str, version: &str) -> Option<&CrateMetaData> {
-        let crate_infos = self.get(name)?;
-        crate_infos.specific(version)
-    }
-
-    pub fn base_info_paginated(&self, offset: usize, amount: usize) -> Vec<CrateBaseInfo> {
-        self.values()
-            .skip(offset)
-            .take(amount)
-            .map(|c| c.into())
-            .collect()
-    }
-
-    pub fn base_info_limit(&self, amount: usize) -> Vec<CrateBaseInfo> {
-        self.values().take(amount).map(|c| c.into()).collect()
-    }
-
-    pub fn base_info_all(&self) -> Vec<CrateBaseInfo> {
-        self.values().map(|c| c.into()).collect()
-    }
-
-    pub fn load_from_dir(config: &ConfigV1) -> Self {
-        let Ok(dir) = std::fs::read_dir(&config.crates_dir) else {
-            return Self::new();
-        };
-        let mut valid_documents: BTreeMap<String, CratesVersions> = BTreeMap::new();
-        for entry in dir.filter_map(|e| e.ok()) {
-            let path = entry.path();
-            let root = palumbus_crate_parser::crate_reader::read(path.as_path(), config);
-            let path_str = path.to_string_lossy().to_string();
-            match valid_documents.get_mut(root.root.name.as_str()) {
-                Some(versions) => {
-                    versions.0.push(CrateMetaData {
-                        info: root,
-                        file_path: path_str,
-                    });
-                }
-                None => {
-                    valid_documents.insert(
-                        root.root.name.to_string(),
-                        CratesVersions(vec![CrateMetaData {
-                            info: root,
-                            file_path: path_str,
-                        }]),
-                    );
-                }
-            }
-        }
-        Self(valid_documents)
-    }
-}
-
-impl Deref for CratesDatabase {
-    type Target = BTreeMap<String, CratesVersions>;
-
-    fn deref(&self) -> &Self::Target {
-        &self.0
     }
 }

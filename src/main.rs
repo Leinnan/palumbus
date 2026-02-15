@@ -9,6 +9,7 @@ use crate::{
 
 pub mod api;
 pub mod data;
+pub mod database;
 pub mod logging;
 
 #[actix_web::main]

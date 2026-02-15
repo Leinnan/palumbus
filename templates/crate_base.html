@@ -8,7 +8,9 @@ pagetitle %} {% block content %}
     <p>{{ crate.short_description }}</p>
     <div>
         {% for keyword in crate.keywords %}
-        <a class="tag secondary" >#{{ keyword }}</a>
+        <a class="tag secondary" href="/crates/keywords/{{ keyword }}"
+            >#{{ keyword }}</a
+        >
         {% endfor %}
     </div>
 </hgroup>

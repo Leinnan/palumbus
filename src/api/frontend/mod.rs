@@ -54,6 +54,39 @@ async fn browse_all(
         Err(e) => HttpResponse::InternalServerError().body(e.to_string()),
     }
 }
+#[get("/crates/keywords/{keyword}")]
+async fn browse_by_keyword(
+    keyword: web::Path<String>,
+    page: Option<web::Query<CratesListQuery>>,
+    state: web::Data<AppState>,
+) -> impl Responder {
+    let query = CratesListQuery::build(page);
+    let offset = query.get_offset();
+    let pages_amount = query.pages_amount(state.crates.len());
+    let mut ctx = state.create_tera();
+    let crates = state.crates.base_info_with_keywords_paginated(
+        keyword.to_string(),
+        offset,
+        query.items_per_page(),
+    );
+    let pagination = query.get_pagination(pages_amount);
+
+    ctx.insert("available_crates", &crates.len());
+    ctx.insert("pagination", &pagination);
+    ctx.insert("crates_info", &crates);
+
+    let Ok(template) = state.template.try_read() else {
+        return HttpResponse::InternalServerError().finish();
+    };
+    let s = template.render("browse_all.html", &ctx).map_err(|e| {
+        tracing::error!("Template error: {}, {:?}", e, e.kind);
+        actix_web::error::ErrorInternalServerError(format!("Template error: {}", e))
+    });
+    match s {
+        Ok(body) => HttpResponse::Ok().content_type("text/html").body(body),
+        Err(e) => HttpResponse::InternalServerError().body(e.to_string()),
+    }
+}
 #[get("/crates/{crate_name}/{version}")]
 async fn crates_get_readme_versioned(
     path: web::Path<(String, String)>,
@@ -144,6 +177,7 @@ async fn crates_list_versions(
 pub(super) fn setup(cfg: &mut web::ServiceConfig) {
     cfg.route("/", web::get().to(main_page))
         .service(browse_all)
+        .service(browse_by_keyword)
         .service(crates_list_versions)
         .service(crates_get_readme)
         .service(crates_get_readme_versioned);

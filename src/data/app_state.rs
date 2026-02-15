@@ -4,7 +4,7 @@ use palumbus_crate_parser::configs::ConfigV1;
 use std::sync::{Arc, RwLock};
 use tera::Tera;
 
-use super::crate_info::CratesDatabase;
+use crate::database::CratesDatabase;
 
 #[derive(Clone)]
 pub struct AppState {
